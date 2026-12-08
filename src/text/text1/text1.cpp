@@ -10,6 +10,7 @@
  */
 
 int six(int a, int b) {
+    /* LocateElem 会在元素与目标值满足此关系时返回其位置。 */
     if (a * b == 12) {
         return TRUE;
     }
@@ -17,10 +18,12 @@ int six(int a, int b) {
 }
 
 int printSquare(int value) {
+    /* 作为 ListTraverse 的回调函数，输出当前元素的平方。 */
     printf("%d ", pow(value, 2));
     return OK;
 }
 
+/* 按顺序表的逻辑位置逐个读取并输出元素。 */
 void printList(SqList L) {
     for (int i = 1; i <= ListLen(L); i++) {
         printf("%d ", GetElem(L, i));
@@ -28,6 +31,7 @@ void printList(SqList L) {
     printf("\n");
 }
 
+/* 显示主菜单中的顺序表操作。 */
 void ui(){
     printf("1. 输出顺序表\n");
     printf("2. 清空顺序表\n");
@@ -45,6 +49,7 @@ void ui(){
 }
 
 int main() {
+    /* 创建顺序表，随后通过菜单循环调用顺序表接口。 */
     SqList textL = InitList();
 
     while(TRUE) {
@@ -55,10 +60,12 @@ int main() {
         scanf("%d", &turn);
         switch(turn) {
             case 1:
+                /* 输出当前顺序表内容。 */
                 printf("顺序表元素为: ");
                 printList(textL);
                 break;
             case 2:
+                /* 清除所有元素，但保留顺序表对象。 */
                 printf("表已清空\n");
                 ClearList(textL);
                 break;
@@ -155,11 +162,13 @@ int main() {
             }
                 break;
             case 12:
+                /* 将 printSquare 作为回调，遍历并处理每个元素。 */
                 printf("顺序表元素的平方为: ");
                 ListTraverse(textL, printSquare);
                 printf("\n");
                 break;
             case 0:
+                /* 退出前释放顺序表占用的内存。 */
                 FreeList(&textL);
                 printf("退出程序\n");
                 return 0;

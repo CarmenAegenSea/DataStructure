@@ -9,7 +9,7 @@
 
 #define ROWS 13
 
-/* 构建下一行 */
+/* 消耗 current 当前行的元素，按相邻两项之和构建 next 下一行。 */
 int BuildNextRow(LinkQueue current, LinkQueue next) {
     int previous;
     int value;
@@ -28,11 +28,12 @@ int BuildNextRow(LinkQueue current, LinkQueue next) {
 }
 
 int PrintValue(int value) {
+    /* 作为队列遍历回调，按固定宽度输出一个数。 */
     printf("%-4d", value);
     return OK;
 }
 
-/* 输出row行 */
+/* 输出杨辉三角的指定一行，并按层数缩进。 */
 void PrintRow(LinkQueue row, int level) {
     int i;
     for (i = 0; i < (ROWS - level) * 2; i++) printf(" ");
@@ -41,6 +42,7 @@ void PrintRow(LinkQueue row, int level) {
 }
 
 int main() {
+    /* 使用两个队列轮换保存当前行和下一行，避免重复创建队列。 */
     LinkQueue current = InitQueueL();
     LinkQueue next = InitQueueL();
     LinkQueue temp;

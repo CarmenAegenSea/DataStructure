@@ -15,7 +15,7 @@
 
 char OPSet[OPSetSize] = {'+', '-', '*', '/', '(', ')', '#'};
 
-// 算符之间的优先关系表
+/* 行表示栈顶运算符，列表示当前读入运算符；值表示优先级关系。 */
 char Prior[7][7] = {
     {'>', '>', '<', '<', '<', '>', '>'},
     {'>', '>', '<', '<', '<', '>', '>'},
@@ -26,7 +26,7 @@ char Prior[7][7] = {
     {'<', '<', '<', '<', '<', ' ', '='}
 };
 
-// 执行四则运算，并返回结果
+/* 根据运算符计算两个操作数的结果。 */
 float Operate(float a, char theta, float b) {
     switch (theta) {
         case '+': return a + b;
@@ -37,30 +37,31 @@ float Operate(float a, char theta, float b) {
     }
 }
 
-/* 检测 c 是否为算符 */
+/* 判断字符是否属于支持的运算符集合。 */
 bool InOPset(char c) {
     for (int i = 0; i < OPSetSize; i++) if (c == OPSet[i]) return TRUE;
     return FALSE;
 }
 
-/* 查算符 op 的序号 */
+/* 返回运算符在 OPSet 中的位置，用于索引优先级表。 */
 int OpOrd(char op) {
     for (int i = 0; i < OPSetSize; i++) if (op == OPSet[i]) return i;
     return 0;
 }
 
-/* 查两个算符的优先关系 */
+/* 查询栈顶运算符与当前运算符之间的优先级关系。 */
 char precede(char Aop, char Bop) {
     return Prior[OpOrd(Aop)][OpOrd(Bop)];
 }
 
-// 对算术表达式 Expr 求值的算符优先算法
+/* 用运算符栈和操作数栈按优先级计算表达式。 */
 float CalculateExpr(char * Expr) {
     std::vector<char> operators(1, '#');
     std::vector<float> operands;
     char *cursor = Expr;
 
     while (*cursor != '\0') {
+        /* 忽略空白字符，数字（含小数）整体读入操作数栈。 */
         while (isspace(static_cast<unsigned char>(*cursor))) cursor++;
         if (isdigit(static_cast<unsigned char>(*cursor)) || *cursor == '.') {
             char *end = nullptr;
@@ -75,6 +76,7 @@ float CalculateExpr(char * Expr) {
         if (!InOPset(current)) return 0.0f;
         char relation = precede(operators.back(), current);
         if (relation == '<') {
+            /* 栈顶优先级较低，当前运算符入栈并继续读表达式。 */
             operators.push_back(current);
             if (current != '#') cursor++;
         } else if (relation == '=') {
@@ -82,6 +84,7 @@ float CalculateExpr(char * Expr) {
             if (current != '#') cursor++;
             else break;
         } else if (relation == '>') {
+            /* 栈顶运算符优先级较高，取出两个操作数执行运算。 */
             if (operands.size() < 2) return 0.0f;
             char op = operators.back();
             operators.pop_back();
@@ -100,6 +103,7 @@ float CalculateExpr(char * Expr) {
 
 int main() {
     char expression[512];
+    /* 读取一行表达式，并去掉末尾的换行或空白字符。 */
     if (!fgets(expression, sizeof(expression), stdin)) return 1;
 
     size_t length = strlen(expression);
@@ -111,6 +115,7 @@ int main() {
         return 1;
     }
     if (expression[length - 1] != '#') {
+        /* '#' 作为表达式结束标记参与优先级处理。 */
         expression[length++] = '#';
         expression[length] = '\0';
     }

@@ -8,6 +8,7 @@
 
 int main(void) {
     int row, col;
+    /* 读取矩阵规模，并拒绝非正的行数或列数。 */
     printf("请输入矩阵的行数和列数：");
     if (scanf("%d %d", &row, &col) != 2 || row <= 0 || col <= 0) {
         printf("行数和列数必须是正整数。\n");
@@ -25,6 +26,7 @@ int main(void) {
         return 1;
     }
 
+    /* 分配矩阵各行；若中途失败，释放已成功分配的部分。 */
     for (int i = 0; i < row; i++) {
         matrix[i] = (int *)malloc(col * sizeof(int));
         if (matrix[i] == NULL) {
@@ -39,6 +41,7 @@ int main(void) {
     }
 
     printf("请输入矩阵的元素(行优先)：\n");
+    /* 按行优先读入矩阵元素。 */
     for (int i = 0; i < row; i++) {
         for (int j = 0; j < col; j++) {
             if (scanf("%d", &matrix[i][j]) != 1) {
@@ -54,6 +57,7 @@ int main(void) {
         }
     }
 
+    /* 分别记录每行最小值和每列最大值，供鞍点判断使用。 */
     for (int i = 0; i < row; i++) {
         minRow[i] = matrix[i][0];
         for (int j = 1; j < col; j++) {
@@ -72,6 +76,7 @@ int main(void) {
         }
     }
 
+    /* 行最小值同时是所在列最大值的元素即为鞍点，用括号标出。 */
     for (int i = 0; i < row; i++) {
         for (int j = 0; j < col; j++) {
             if (matrix[i][j] == minRow[i] && matrix[i][j] == maxCol[j]) {
@@ -86,6 +91,7 @@ int main(void) {
         printf("\n");
     }
 
+    /* 释放矩阵各行及辅助数组。 */
     for (int i = 0; i < row; i++) {
         free(matrix[i]);
     }

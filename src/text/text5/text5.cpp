@@ -10,6 +10,7 @@ static BiTree ReadTree(Status *result) {
     BiTree tree;
     int i;
 
+    /* 读取结点数；空树是合法输入。 */
     printf("输入结点个数：");
     if (scanf("%d", &count) != 1 || count < 0) {
         *result = ERROR;
@@ -50,6 +51,7 @@ static BiTree ReadTree(Status *result) {
         }
     }
 
+    /* 根据先序和中序序列创建树；临时序列在创建后即可释放。 */
     tree = CreateTree(preorder, inorder, count, result);
     free(preorder);
     free(inorder);
@@ -62,11 +64,13 @@ static BiTree ReadTree(Status *result) {
 }
 
 static Status PrintValue(ElemType value) {
+    /* 作为各类遍历函数的访问回调。 */
     printf("%d ", value);
     return OK;
 }
 
 static void UI(void) {
+    /* 显示二叉树创建、查询、替换和遍历操作。 */
     printf("1. 从先序和中序序列创建二叉树\n");
     printf("2. 判断二叉树是否为空\n");
     printf("3. 获取二叉树深度\n");
@@ -80,6 +84,7 @@ static void UI(void) {
 }
 
 int main(void) {
+    /* 初始化为空树，通过菜单循环执行二叉树操作。 */
     BiTree tree = InitBiTree();
     int operation;
 
@@ -93,6 +98,7 @@ int main(void) {
 
         switch (operation) {
         case 1: {
+            /* 新树创建成功后再替换旧树，失败时保留原树。 */
             Status result = OK;
             BiTree newTree;
             newTree = ReadTree(&result);
@@ -118,6 +124,7 @@ int main(void) {
             break;
         case 4:
         case 5: {
+            /* 先创建替换用子树，再替换左/右子树并释放被替换的旧子树。 */
             Status result = OK;
             BiTree newSubtree;
             BiTree oldSubtree;
@@ -144,6 +151,7 @@ int main(void) {
             break;
         }
         case 6:
+            /* 调用对应遍历接口，按访问顺序输出结点。 */
             PreOrderTrav(tree, PrintValue);
             printf("\n");
             break;

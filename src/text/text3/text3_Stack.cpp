@@ -9,7 +9,7 @@
 
 #define ROWS 16
 
-/* 构建下一行 */
+/* 弹出当前行元素，并利用相邻两项之和压入下一行。 */
 int BuildNextRow(SqStack current, SqStack next) {
     if (!Push(next, 1)) return ERROR;
 
@@ -20,7 +20,7 @@ int BuildNextRow(SqStack current, SqStack next) {
     return OK;
 }
 
-/* 输出row行 */
+/* 按栈底到栈顶的顺序输出指定行，并按层数缩进。 */
 void PrintRow(SqStack row, int level) {
     for (int i = 0; i < (ROWS - level) * 2; i++) printf(" ");
     for (int i = 0; i < StackLen(row); i++) printf("%-4d", row->elem[i]);
@@ -28,6 +28,7 @@ void PrintRow(SqStack row, int level) {
 }
 
 int main() {
+    /* 使用两个栈轮换保存当前行与下一行。 */
     SqStack current = InitStack();
     SqStack next = InitStack();
     if (!current || !next) {
