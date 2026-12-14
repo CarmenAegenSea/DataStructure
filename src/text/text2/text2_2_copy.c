@@ -2,15 +2,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include <vector>
 #include "Def.h"
+#include "CharStack.h"
 
 #define OPSetSize 7
 
 /**
- * text2_2.cpp
- * 上机作业2_2
- * 算术表达式求值
+ * text2_2_copy.c
+ * 上机作业2_2（变体）
+ * 中缀表达式转后缀表达式
  */
 
 char OPSet[OPSetSize] = {'+', '-', '*', '/', '(', ')', '#'};
@@ -26,19 +26,8 @@ char Prior[7][7] = {
     {'<', '<', '<', '<', '<', ' ', '='}
 };
 
-/* 根据运算符计算两个操作数的结果。 */
-float Operate(float a, char theta, float b) {
-    switch (theta) {
-        case '+': return a + b;
-        case '-': return a - b;
-        case '*': return a * b;
-        case '/': return a / b;
-        default : return 0.0f;
-    }
-}
-
 /* 判断字符是否属于支持的运算符集合。 */
-bool InOPset(char c) {
+int InOPset(char c) {
     for (int i = 0; i < OPSetSize; i++) if (c == OPSet[i]) return TRUE;
     return FALSE;
 }
@@ -54,60 +43,80 @@ char precede(char Aop, char Bop) {
     return Prior[OpOrd(Aop)][OpOrd(Bop)];
 }
 
-/* 用运算符栈和操作数栈按优先级计算表达式。 */
-float CalculateExpr(char * Expr) {
-    std::vector<char> operators(1, '#');
-    std::vector<float> operands;
+/* 用运算符栈将中缀表达式转换为后缀表达式并直接输出。 */
+int InfixToPostfix(char *Expr) {
+    CharStack operators = InitCharStack();
+    if (!operators) {
+        return 0;
+    }
+    if (PushChar(operators, '#') != OK) {
+        FreeCharStack(&operators);
+        return 0;
+    }
+
     char *cursor = Expr;
+    int hasOutput = 0;
+    int ok = 1;
 
     while (*cursor != '\0') {
-        /* 忽略空白字符，数字（含小数）整体读入操作数栈。 */
-        while (isspace(static_cast<unsigned char>(*cursor))) cursor++;
-        if (isdigit(static_cast<unsigned char>(*cursor)) || *cursor == '.') {
-            char *end = nullptr;
-            float value = strtof(cursor, &end);
-            if (end == cursor) return 0.0f;
-            operands.push_back(value);
+        /* 忽略空白字符；数字整体输出，避免多位数被拆成单个数位。 */
+        while (isspace((unsigned char)*cursor)) cursor++;
+        if (isdigit((unsigned char)*cursor) || *cursor == '.') {
+            char *end = NULL;
+            strtof(cursor, &end);
+            if (end == cursor) {
+                ok = 0;
+                break;
+            }
+            if (hasOutput) putchar(' ');
+            printf("%.*s", (int)(end - cursor), cursor);
+            hasOutput = 1;
             cursor = end;
             continue;
         }
 
         char current = *cursor;
-        if (!InOPset(current)) return 0.0f;
-        char relation = precede(operators.back(), current);
+        if (!InOPset(current)) {
+            ok = 0;
+            break;
+        }
+        char relation = precede(GetCharTop(operators), current);
         if (relation == '<') {
-            /* 栈顶优先级较低，当前运算符入栈并继续读表达式。 */
-            operators.push_back(current);
+            /* 栈顶运算符优先级较低，当前运算符或左括号入栈。 */
+            if (PushChar(operators, current) != OK) {
+                ok = 0;
+                break;
+            }
             if (current != '#') cursor++;
         } else if (relation == '=') {
-            operators.pop_back();
+            PopChar(operators);
             if (current != '#') cursor++;
             else break;
         } else if (relation == '>') {
-            /* 栈顶运算符优先级较高，取出两个操作数执行运算。 */
-            if (operands.size() < 2) return 0.0f;
-            char op = operators.back();
-            operators.pop_back();
-            float right = operands.back();
-            operands.pop_back();
-            float left = operands.back();
-            operands.pop_back();
-            operands.push_back(Operate(left, op, right));
+            /* 栈顶运算符优先级较高，将其弹出并追加到后缀表达式。 */
+            char op = PopChar(operators);
+            if (op != '(' && op != '#') {
+                if (hasOutput) putchar(' ');
+                putchar(op);
+                hasOutput = 1;
+            }
         } else {
-            return 0.0f;
+            ok = 0;
+            break;
         }
     }
 
-    return operands.empty() ? 0.0f : operands.back();
+    FreeCharStack(&operators);
+    return ok;
 }
 
-int main() {
+int main(void) {
     char expression[512];
     /* 读取一行表达式，并去掉末尾的换行或空白字符。 */
     if (!fgets(expression, sizeof(expression), stdin)) return 1;
 
     size_t length = strlen(expression);
-    while (length > 0 && isspace(static_cast<unsigned char>(expression[length - 1]))) {
+    while (length > 0 && isspace((unsigned char)expression[length - 1])) {
         expression[--length] = '\0';
     }
     if (length == 0) {
@@ -120,6 +129,10 @@ int main() {
         expression[length] = '\0';
     }
 
-    printf("%g\n", CalculateExpr(expression));
+    if (!InfixToPostfix(expression)) {
+        printf("表达式格式无效\n");
+        return 1;
+    }
+    putchar('\n');
     return 0;
 }
