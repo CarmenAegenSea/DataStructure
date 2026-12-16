@@ -1,68 +1,58 @@
-# ============================================================
-#  Makefile — DataStructure 项目
-# ============================================================
+# Build each exercise in src/text as a separate executable with LLVM Clang.
 
-CC     = gcc
-CXX    = g++
-CFLAGS   = -Wall -g -O2 -std=c11 -Iinclude
-CXXFLAGS = -Wall -g -O2 -std=c++17 -Iinclude
-SRC_DIR = src
-BUILD_DIR = build
-OUT_DIR = build
+SHELL := powershell.exe
+.SHELLFLAGS := -NoLogo -NoProfile -NonInteractive -Command
 
-# ---- C++ 源文件（全项目） ----
-SRCS = $(shell find $(SRC_DIR) -name '*.cpp')
-OBJS = $(SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
-PROGS = $(SRCS:$(SRC_DIR)/%.cpp=$(OUT_DIR)/%)
+CC := clang
+CXX := clang++
+CFLAGS := -std=c11 -Wall -I include
+CXXFLAGS := -std=c++17 -Wall -I include
+BUILD_DIR := build/text
 
-# ---- 纯 C 源文件（仅 text2） ----
-C_SRCS = $(wildcard $(SRC_DIR)/text/text2/*.c)
-C_PROGS = $(OUT_DIR)/text/text2/text2_1 \
-          $(OUT_DIR)/text/text2/text2_2 \
-          $(OUT_DIR)/text/text2/text2_2_copy
-
-# ============================================================
-# 规则
-# ============================================================
-
-all: $(PROGS) $(C_PROGS)
-
-# ---- C++：编译与链接 ----
-$(OUT_DIR)/%: $(BUILD_DIR)/%.o | $(OUT_DIR)
-	$(CXX) $(CXXFLAGS) $< -o $@
-
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-# ---- 纯 C（text2）：编译 ----
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/include/%.o: include/%.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-# ---- 纯 C（text2）：链接（显式列出所需的栈实现） ----
-$(OUT_DIR)/text/text2/text2_1: $(BUILD_DIR)/text/text2/text2_1.o \
-                               $(BUILD_DIR)/include/CharStack.o
-	$(CC) $(CFLAGS) $^ -o $@
-
-$(OUT_DIR)/text/text2/text2_2: $(BUILD_DIR)/text/text2/text2_2.o \
-                               $(BUILD_DIR)/include/CharStack.o \
-                               $(BUILD_DIR)/include/FloatStack.o
-	$(CC) $(CFLAGS) $^ -o $@
-
-$(OUT_DIR)/text/text2/text2_2_copy: $(BUILD_DIR)/text/text2/text2_2_copy.o \
-                                    $(BUILD_DIR)/include/CharStack.o
-	$(CC) $(CFLAGS) $^ -o $@
-
-# ---- 目录 ----
-$(OUT_DIR):
-	mkdir -p $(OUT_DIR)
-
-clean:
-	rm -rf $(BUILD_DIR) $(OUT_DIR)
+PROGRAMS := \
+	$(BUILD_DIR)/text1.exe \
+	$(BUILD_DIR)/text2_1.exe \
+	$(BUILD_DIR)/text2_2.exe \
+	$(BUILD_DIR)/text3.exe \
+	$(BUILD_DIR)/text3_Stack.exe \
+	$(BUILD_DIR)/text4.exe \
+	$(BUILD_DIR)/text5.exe \
+	$(BUILD_DIR)/text6.exe \
+	$(BUILD_DIR)/text7.exe
 
 .PHONY: all clean
+
+all: $(PROGRAMS)
+
+$(BUILD_DIR):
+	New-Item -ItemType Directory -Force -Path '$(BUILD_DIR)' | Out-Null
+
+$(BUILD_DIR)/text1.exe: src/text/text1/text1.cpp include/List.cpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+$(BUILD_DIR)/text2_1.exe: src/text/text2/text2_1.c include/CharStack.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ -o $@
+
+$(BUILD_DIR)/text2_2.exe: src/text/text2/text2_2.c include/CharStack.c include/FloatStack.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ -o $@
+
+$(BUILD_DIR)/text3.exe: src/text/text3/text3.cpp include/Queue.cpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+$(BUILD_DIR)/text3_Stack.exe: src/text/text3/text3_Stack.cpp include/Stack.cpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+$(BUILD_DIR)/text4.exe: src/text/text4/text4.cpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+$(BUILD_DIR)/text5.exe: src/text/text5/text5.cpp include/BitTree.cpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+$(BUILD_DIR)/text6.exe: src/text/text6/text6.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ -o $@
+
+$(BUILD_DIR)/text7.exe: src/text/text7/text7.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ -o $@
+
+clean:
+	if (Test-Path '$(BUILD_DIR)') { Remove-Item -LiteralPath '$(BUILD_DIR)' -Recurse -Force }

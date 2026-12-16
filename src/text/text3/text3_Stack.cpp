@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "Stack.h"
+#include "ConsoleUtf8.h"
 
 /**
  * text3.cpp
@@ -28,6 +29,7 @@ void PrintRow(SqStack row, int level) {
 }
 
 int main() {
+    ConfigureConsoleUtf8();
     /* 使用两个栈轮换保存当前行与下一行。 */
     SqStack current = InitStack();
     SqStack next = InitStack();

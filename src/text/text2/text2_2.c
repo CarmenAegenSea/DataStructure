@@ -5,6 +5,7 @@
 #include "Def.h"
 #include "CharStack.h"
 #include "FloatStack.h"
+#include "ConsoleUtf8.h"
 
 #define OPSetSize 7
 
@@ -141,6 +142,7 @@ int CalculateExpr(char *Expr, float *result) {
 }
 
 int main(void) {
+    ConfigureConsoleUtf8();
     char expression[512];
     /* 读取一行表达式，并去掉末尾的换行或空白字符。 */
     if (!fgets(expression, sizeof(expression), stdin)) return 1;
@@ -166,5 +168,7 @@ int main(void) {
     }
 
     printf("%g\n", result);
+    getchar();
+    getchar();
     return 0;
 }

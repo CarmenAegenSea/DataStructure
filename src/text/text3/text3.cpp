@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "Queue.h"
+#include "ConsoleUtf8.h"
 
 /**
  * text3.cpp
@@ -42,6 +43,7 @@ void PrintRow(LinkQueue row, int level) {
 }
 
 int main() {
+    ConfigureConsoleUtf8();
     /* 使用两个队列轮换保存当前行和下一行，避免重复创建队列。 */
     LinkQueue current = InitQueueL();
     LinkQueue next = InitQueueL();
@@ -68,5 +70,7 @@ int main() {
 
     FreeQueueL(current);
     FreeQueueL(next);
+    getchar();
+    getchar();
     return 0;
 }

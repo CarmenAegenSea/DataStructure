@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include "ConsoleUtf8.h"
 /**
  * text4.cpp
  * 上机作业4
@@ -7,6 +8,7 @@
  */
 
 int main(void) {
+    ConfigureConsoleUtf8();
     int row, col;
     /* 读取矩阵规模，并拒绝非正的行数或列数。 */
     printf("请输入矩阵的行数和列数：");

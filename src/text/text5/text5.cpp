@@ -2,6 +2,7 @@
 #include <stdlib.h>
 
 #include "BiTree.h"
+#include "ConsoleUtf8.h"
 
 static BiTree ReadTree(Status *result) {
     int count;
@@ -84,6 +85,7 @@ static void UI(void) {
 }
 
 int main(void) {
+    ConfigureConsoleUtf8();
     /* 初始化为空树，通过菜单循环执行二叉树操作。 */
     BiTree tree = InitBiTree();
     int operation;

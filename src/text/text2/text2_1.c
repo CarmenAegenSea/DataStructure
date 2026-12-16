@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "CharStack.h"
+#include "ConsoleUtf8.h"
 
 /**
  * text2_1.c
@@ -8,6 +9,7 @@
  */
 
 int main(void) {
+    ConfigureConsoleUtf8();
     int number;
     int base;
 
@@ -52,5 +54,7 @@ int main(void) {
     putchar('\n');
 
     FreeCharStack(&S);
+    getchar();
+    getchar();
     return 0;
 }

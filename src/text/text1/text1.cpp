@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "List.h"
+#include "ConsoleUtf8.h"
 
 /**
  * text1.cpp
@@ -49,6 +50,7 @@ void ui(){
 }
 
 int main() {
+    ConfigureConsoleUtf8();
     /* 创建顺序表，随后通过菜单循环调用顺序表接口。 */
     SqList textL = InitList();
 

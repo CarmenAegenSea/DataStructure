@@ -1,4 +1,4 @@
 *.O
 ./vscode
 ./codeartsdoer
-./build
+/build/
